@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qibla Finder</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+<div id="headerr">
+    <div class="container">
+        <nav>
+            <a href="index.html">
+                <img src="logo.png" class="logo">
+            </a>
+            <ul id="sidemenu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="qaaba.html">Qaaba</a></li>
+                <li><a href="video.html">Video</a></li>
+                <i class="fa-solid fa-xmark" onclick="closemenu()"></i>
+            </ul>
+            <i class="fa-solid fa-bars" onclick="openmenu()"></i>
+        </nav>
+        
+        <!-- Display Location -->
+        <h2>Your Location:</h2>
+        <p id="location">Fetching location...</p>
+
+        <!-- Compass -->
+        <div class="compass">
+            <div class="needle"></div>
+        </div>
+
+        <p id="qibla-direction">Calculating Qibla direction...</p>
+
+        <script>
+            const options = {
+                maximumAge: 0,
+                enableHighAccuracy: true,
+                timeout: 15000,
+            };
+
+            function toRadians(degrees) {
+                return degrees * (Math.PI / 180);
+            }
+
+            function toDegrees(radians) {
+                return radians * (180 / Math.PI);
+            }
+
+            function calculateQiblaDirection(lat, lon) {
+                const kaabaLat = 21.4225;
+                const kaabaLon = 39.8262;
+
+                const latRad = toRadians(lat);
+                const lonRad = toRadians(lon);
+                const kaabaLatRad = toRadians(kaabaLat);
+                const kaabaLonRad = toRadians(kaabaLon);
+
+                const deltaLon = kaabaLonRad - lonRad;
+
+                const y = Math.sin(deltaLon) * Math.cos(kaabaLatRad);
+                const x = Math.cos(latRad) * Math.sin(kaabaLatRad) - 
+                          Math.sin(latRad) * Math.cos(kaabaLatRad) * Math.cos(deltaLon);
+
+                let qiblaAngle = toDegrees(Math.atan2(y, x));
+                qiblaAngle = (qiblaAngle + 360) % 360;  // Normalize angle
+
+                return qiblaAngle;
+            }
+
+            function getCityAndCountry(latitude, longitude) {
+                const url = `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`;
+
+                fetch(url)
+                    .then(response => response.json())
+                    .then(data => {
+                        const city = data.address.city || data.address.town || data.address.village || "Unknown City";
+                        const country = data.address.country || "Unknown Country";
+
+                        document.getElementById("location").innerText = ` ${city}, ${country}`;
+                    })
+                    .catch(error => {
+                        console.error("Error fetching location:", error);
+                        document.getElementById("location").innerText = "Unable to fetch location.";
+                    });
+            }
+
+            function success(pos) {
+                const latitude = pos.coords.latitude;
+                const longitude = pos.coords.longitude;
+
+                getCityAndCountry(latitude, longitude);
+
+                const qiblaAngle = calculateQiblaDirection(latitude, longitude);
+                document.getElementById("qibla-direction").innerText = `Qibla Direction: ${qiblaAngle.toFixed(2)}°`;
+
+                // Rotate the compass needle
+                document.querySelector(".needle").style.transform = `rotate(${qiblaAngle}deg)`;
+            }
+
+            function error(err) {
+                document.getElementById("location").innerText = "Unable to retrieve location. Please allow location access.";
+                console.error(err);
+            }
+
+            // Get user's location
+            navigator.geolocation.getCurrentPosition(success, error, options);
+            
+        </script>
+
+       <div class="center-container">
+            <div class="rectangle-box">
+                “Do not have ill-will towards one another, do not be envious of one another, do not turn your back on one another; O, 
+                servants of Allah, be brothers (and sisters). It is not permissible for a Muslim to remain angry with their brother 
+                [in religion] for more than three days.[Bukhari, Al-Adab (Good Manners); 57-58]
+
+
+            </div>
+        </div>
+
+</body>
+</html>
